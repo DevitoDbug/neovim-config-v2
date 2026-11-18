@@ -1,6 +1,5 @@
 require "nvchad.mappings"
 
--- add yours here
 -- Cheat sheet (use the command :help key-notation to see all key reps)
 -- <cmd> means :
 -- <CR> means "ENTER" key

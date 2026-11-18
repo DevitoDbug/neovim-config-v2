@@ -23,6 +23,8 @@ local parsers = {
   "vimdoc",
   "yaml",
   "php",
+  "java",
+  "glsl",
 }
 
 -- Install parsers (new API)

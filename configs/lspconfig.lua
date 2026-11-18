@@ -20,10 +20,21 @@ lspconfig.servers = {
   "intelephense",
   "cssls",
   "dockerls",
+  "jdtls",
+  "glsl_analyzer",
 }
 
 -- list of servers configured with default config.
-local default_servers = { "ts_ls", "tailwindcss", "eslint", "rust_analyzer", "bashls", "html", "cssls", "dockerls" }
+local default_servers = {
+  "ts_ls",
+  "tailwindcss",
+  "eslint",
+  "bashls",
+  "html",
+  "cssls",
+  "dockerls",
+  "glsl_analyzer",
+}
 
 -- lsps with default config
 for _, lsp in ipairs(default_servers) do
@@ -33,6 +44,31 @@ for _, lsp in ipairs(default_servers) do
     capabilities = capabilities,
   })
 end
+
+-- -- rust config - Mainly to disable all the noise
+vim.lsp.config("rust_analyzer", {
+  on_attach = function(client, bufnr)
+    -- Keep LSP navigation
+    on_attach(client, bufnr)
+
+    -- Disable diagnostics
+    vim.diagnostic.enable(false, { bufnr = bufnr })
+
+    -- Disable completion
+    client.server_capabilities.completionProvider = nil
+
+    -- Disable code actions
+    client.server_capabilities.codeActionProvider = nil
+
+    -- Disable inlay hints
+    client.server_capabilities.inlayHintProvider = nil
+
+    -- Disable semantic highlighting
+    client.server_capabilities.semanticTokensProvider = nil
+  end,
+  on_init = on_init,
+  capabilities = capabilities,
+})
 
 -- Go configs
 vim.lsp.config("gopls", {
@@ -82,6 +118,38 @@ vim.lsp.config("gopls", {
         unusedwrite = true,
       },
     },
+  },
+})
+
+-- Java configs
+local mason_jdtls = vim.fn.stdpath "data" .. "/mason/packages/jdtls"
+local jdtls_launcher = vim.fn.glob(mason_jdtls .. "/plugins/org.eclipse.equinox.launcher_*.jar")
+local jdtls_project = vim.fn.fnamemodify(vim.fn.getcwd(), ":p:h:t")
+local jdtls_workspace = vim.fn.stdpath "cache" .. "/jdtls/" .. jdtls_project
+
+vim.lsp.config("jdtls", {
+  on_attach = on_attach,
+  on_init = on_init,
+  capabilities = capabilities,
+  cmd = {
+    "java",
+    "-Declipse.application=org.eclipse.jdt.ls.core.id1",
+    "-Dosgi.bundles.defaultStartLevel=4",
+    "-Declipse.product=org.eclipse.jdt.ls.core.product",
+    "-Dlog.protocol=true",
+    "-Dlog.level=ALL",
+    "-Xmx1g",
+    "--add-modules=ALL-SYSTEM",
+    "--add-opens",
+    "java.base/java.util=ALL-UNNAMED",
+    "--add-opens",
+    "java.base/java.lang=ALL-UNNAMED",
+    "-jar",
+    jdtls_launcher,
+    "-configuration",
+    mason_jdtls .. "/config_linux",
+    "-data",
+    jdtls_workspace,
   },
 })
 
